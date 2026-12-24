@@ -1,4 +1,4 @@
-import { GameObjects, Scene, Time, Animations } from "phaser";
+import { GameObjects, Scene, Time, Animations, Input } from "phaser";
 import { SmallEnemy } from "./SmallEnemy";
 
 interface MovementKeys {
@@ -13,8 +13,11 @@ export class Player extends GameObjects.Sprite{
     keysMove: MovementKeys;
     keyImage: string
     health: number = 3
-
+    canDoubleJump:boolean = false
     isAttacking: boolean = false
+    isHurt: boolean = false
+    isJumping: boolean = false
+    jumpPhase: 'none' | 'up' | 'fall' = 'none'
     amountAttack: number = 0
     attackedTime: Time.TimerEvent
     power: number = 1
@@ -31,15 +34,15 @@ export class Player extends GameObjects.Sprite{
 
         this.keyImage = texture 
 
-        console.log(this)
         this.scene = scene as Scene
         this.scene.add.existing(this);
         this.scene.physics.add.existing(this, false)
         
         this.body = this.body as Phaser.Physics.Arcade.Body
-        
         if (this.body){
             // this.body.setOffset(this.width, this.height)
+
+            this.body.checkCollision.up = false
             this.body.setSize(widthFrame-20, heightFrame, false);
             this.body.setOffset((heightFrame-20)/2, 0)
             this.body.setGravityY(800)
@@ -47,16 +50,21 @@ export class Player extends GameObjects.Sprite{
         }
 
         this.setOrigin(0.5,0.5)
-        this.setScale(1)
+        this.setScale(0.8)
         this.keysMove = this.scene.input.keyboard?.addKeys('W,A,S,D,SPACE') as MovementKeys
+
+        this.on('animationcomplete-pl-hurt', () => {
+            this.body.setSize(widthFrame-20, heightFrame, false);
+            this.body.setOffset((heightFrame-20)/2, 0)
+            this.isHurt = false
+            this.anims.play('idle', true);
+        });   
 
         this.on('animationcomplete-attack_1', () => {
             this.isAttacking = false;
             this.body.setSize(widthFrame-20, heightFrame, false);
             this.body.setOffset((heightFrame-20)/2, 0)
-            
             this.anims.play('idle', true);
-            
         });
         this.on('animationcomplete-attack_2', () => {
             this.isAttacking = false;
@@ -66,7 +74,6 @@ export class Player extends GameObjects.Sprite{
            
         });
         this.on('animationcomplete-attack_3', () => {
-
             this.amountAttack = 0
             this.isAttacking = false;
             this.body.setSize(widthFrame-20, heightFrame, false);
@@ -101,7 +108,9 @@ export class Player extends GameObjects.Sprite{
                 }
             }
             else if (anim.key === 'attack_3' && frame.index === 5){
+
                 if (!this.hitRegistered){
+                    
                     this.dealDamage(enemyes)
                     this.hitRegistered = true
                 }
@@ -113,76 +122,106 @@ export class Player extends GameObjects.Sprite{
         this.scene.physics.overlap(this, enemyes, (player, enemy) => {
             const e = enemy as SmallEnemy
             const p = player as Player
-            e.takeDamage(p.power, this.direction)
+            const hitFromRight = p.x < e.x
+            e.takeDamage(p.power, hitFromRight)
         })
 
     }
 
     pressBtnAttack(){
-        
         if (this.scene.input.keyboard) {
             this.scene.input.keyboard.on('keydown-SPACE', () => {
                 this.attack()
-
             }, this)
             }
     }
 
     updateMove(){
         const body = this.body as Phaser.Physics.Arcade.Body
+        const W = Input.Keyboard.JustDown(this.keysMove.W)
+
         if (!body) return  
-        if (!this.isAttacking) {
-            if (this.keysMove.W.isDown && body.blocked.down){
-                body.setVelocityY(-290)
-             }
+        if (!this.isAttacking && !this.isHurt) {
+        if (body.blocked.down) this.isJumping = false;
 
-             if (this.keysMove.D.isDown){
-                    
+            if (W){
+                if (body.blocked.down){
+                    body.setVelocityY(-210)
+                    this.canDoubleJump = true
+                    this.isJumping = true
+                   console.log('jumping', this.isJumping)
+                }
+                else if (this.canDoubleJump) {
+                    body.setVelocityY(-200)
+                    this.canDoubleJump = false
+                }
+            } 
+
+             
+
+             if (this.keysMove.D.isDown){                   
                     body.setVelocityX(110)
-
                     this.flipX = false
                     this.direction = this.flipX
-                    // body.setOffset(20,0) 
-                    this.anims?.play('run', true)
-             }
+                    if (this.isJumping === false) this.anims?.play('run', true)
+                    
+                    console.log('move right', this.isJumping)
+            }
              else if (this.keysMove.A.isDown){
                     body.setVelocityX(-110)
                     this.flipX = true
                     this.direction = this.flipX
-                    // body.setOffset(15,0)
-                 this.anims?.play('run', true)
-
-             }
+                    if (this.isJumping === false) this.anims?.play('run', true)
+                    console.log('move left', this.isJumping)
+            }
              else{
-                body.setVelocityX(0)
-                this.anims?.play('idle', true)
-             }
+                if (!this.isHurt){
+                    body.setVelocityX(0)
+                    this.anims?.play('idle', true)
+                }
+            }
+
+           
+            if (body.velocity.y < -10)  this.anims.play('pl-jump-start', true)
+            if (-10 > body.velocity.y && body.velocity.y < 0)  this.anims.play('pl-jump-mid', true)
+            if (body.velocity.y > 0) this.anims.play('pl-jump-fall', true)
+
+            
+            
+            
         }
 
+        
     }
 
     attack(){
-
         const body = this.body as Phaser.Physics.Arcade.Body
-        
         if (this.isAttacking) return; 
         body?.setVelocityX(0)
 
         this.hitRegistered = false;
         this.isAttacking = true;
         
-        this.amountAttack = (this.amountAttack % 3) + 1;
+        this.amountAttack = (this.amountAttack % 2) + 1;
+            if (this.flipX) {
+                body.setSize(40, 37, false).setOffset(0, 0);
+            } else {
+                body.setSize(40, 37, false).setOffset(20, 0);
+            }
         if (this.amountAttack === 1) {
-            body.setSize(60, 37, false);
             this.anims?.play('attack_1', true);
         }
         else if (this.amountAttack === 2) {
-            body.setSize(62, 37, false);
             this.anims?.play('attack_2', true);
         }
-        else if (this.amountAttack === 3) {
-            body.setSize(62, 51, false);
-            this.anims?.play('attack_3', true);}
+
+        // Fix the third attack sequence in the future
+        // else if (this.amountAttack === 3) {
+        //     body.setSize(62, 37, false);
+        //     body.setOffset(0, 51-37);
+        //     this.anims?.play('attack_3', true);} 
+
+
         if (this.attackedTime) this.attackedTime.destroy()
             
         this.attackedTime = this.scene.time.delayedCall(2000, () => {   
@@ -192,7 +231,16 @@ export class Player extends GameObjects.Sprite{
         
     }
     
-
+    takeDamage(damage: number = 1){
+        this.isAttacking = false
+        if (this.health > 0){
+            this.body.setVelocityX(0)
+            this.isHurt = true
+            this.health -= damage
+            this.anims?.play('pl-hurt', true)
+        }
+        
+    }
 
 }
 

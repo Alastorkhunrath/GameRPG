@@ -17,7 +17,7 @@ export const LOAD_CONFIG_SPRITE_SHEET:LoadConfigSpriteSheet[] = [
         },
         frames: {
             key: 'idle',
-            frameRate: 10,
+            frameRate: 12,
             repeat: -1
         }
     
@@ -34,6 +34,33 @@ export const LOAD_CONFIG_SPRITE_SHEET:LoadConfigSpriteSheet[] = [
         }
     
     },
+    { key: 'player-jump', amountFrames: { start: 0, end: 2 }, frames: {
+        key: 'pl-jump-start', 
+            frameRate: 10, 
+            repeat: -1
+    } },
+    { key: 'player-jump',   amountFrames: { start: 3, end: 5 }, frames: {
+        key: 'pl-jump-mid', 
+            frameRate: 10, 
+            repeat: 0
+    }},
+    { key: 'player-jump',  amountFrames: { start: 6, end: 8 }, frames: {
+        key: 'pl-jump-fall', 
+            frameRate: 15, 
+            repeat: -1
+    } },
+    {
+        key: 'player-hurt',
+        amountFrames: {
+            start: 0, end: 7, first:0   
+        },
+        frames: {
+            key: 'pl-hurt', 
+            frameRate: 20, 
+            repeat: 0
+        }
+    
+    },
     {
         key: 'player-attack_1',
         amountFrames: {
@@ -41,7 +68,7 @@ export const LOAD_CONFIG_SPRITE_SHEET:LoadConfigSpriteSheet[] = [
         },
         frames: {
             key: 'attack_1',
-            frameRate: 15,
+            frameRate: 20,
             repeat: 0
         }
     
@@ -55,7 +82,7 @@ export const LOAD_CONFIG_SPRITE_SHEET:LoadConfigSpriteSheet[] = [
         },
         frames: {
             key: 'attack_2',
-            frameRate: 15,
+            frameRate: 20,
             repeat: 0
         }
     

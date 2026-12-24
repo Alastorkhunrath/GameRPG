@@ -27,7 +27,27 @@ export class Game extends Scene
     }
 
     create ()
+
+
+
     {
+        /*
+        console.log('Текстура my_background:', this.textures.get('my_background'))
+        const bg = this.add.image(0,364, 'my_background')
+        .setOrigin(0, 0)
+        .setScale(1)
+        .setDepth(100)
+    // Добавляем красную рамку для видимости
+    this.add.rectangle(bg.x, bg.y, bg.width, bg.height)
+        .setStrokeStyle(2, 0xff0000)
+        .setOrigin(0, 0)
+        .setDepth(-1)
+        // .setDepth(-20)  // глубже чем земля (-1)
+        this.add.circle(bg.x, bg.y, 5, 0xff0000).setDepth(1001)
+
+        console.log('Фон создан:', bg.width, bg.height)
+
+        */
 
 
         this.player = new Player(this, 200, 700, 'player')
@@ -44,9 +64,6 @@ export class Game extends Scene
             classType: SmallEnemy,
             runChildUpdate: true  //включает вызовы метода update у детей
         })
-
-
-
 
         const map = this.make.tilemap({key: 'testMap',})
 
@@ -73,7 +90,8 @@ export class Game extends Scene
             }
         })
 
-        console.log(this.enemyes)
+        // console.log(this.enemyes)
+        console.log(this.textures.list)
         
         const tileset = map.addTilesetImage(
             "world_tileset",
@@ -81,6 +99,7 @@ export class Game extends Scene
             16,
             16
         )
+
 
         const tileset2 = map.addTilesetImage(
             "Grassland_Terrain_Tileset",
@@ -91,6 +110,12 @@ export class Game extends Scene
         if (!tileset || !tileset2) {
             throw new Error('Не удалось подключить world_tileset');
         }
+        const backLayer = map.createLayer(
+            'back',
+            tileset2,
+            0,
+            0
+        )
         const earthLayer = map.createLayer(
             'earth',
             tileset2,
@@ -104,16 +129,19 @@ export class Game extends Scene
             0
         );
         
+       
+
         if (!earthLayer || !skyBlockLayer) {
             throw new Error('Не удалось создать слои карты');
         }
 
         earthLayer.setCollisionBetween(1, 48);
         earthLayer.setCollisionBetween(82, 84);
-
         skyBlockLayer.setCollisionBetween(82, 84);
-        earthLayer.setDepth(-1);
-        skyBlockLayer.setDepth(0);
+        skyBlockLayer.setCollisionBetween(4, 15);
+        backLayer.setDepth(-1)
+        earthLayer.setDepth(-1)
+        skyBlockLayer.setDepth(-1);
 
         this.physics.add.collider(this.player, earthLayer);
         this.physics.add.collider(this.player, skyBlockLayer);
@@ -128,23 +156,26 @@ export class Game extends Scene
         mainCamera.zoom = 1.7
         mainCamera.startFollow(this.player, true, 0.4, 0.5,);
         mainCamera.setBounds(0, 0, 2000, 900);
-
+        
         EventBus.emit('current-scene-ready', this);
     }
 
     update(): void {
-        this.player.updateMove()
-        this.enemyes.getChildren().forEach((enemy) => {
-            const e = enemy as SmallEnemy
-            if (Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) < 100){
-                    if (e.x >= this.player.x){
-                        e.setFlipX(true)
+        if (this.player.health > 0){
+            this.player.updateMove()
+            this.enemyes.getChildren().forEach((enemy) => {
+                const e = enemy as SmallEnemy
+                if (Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) < 100){
+                        if (e.x >= this.player.x){
+                            e.setFlipX(true)
+                        }
+                        else {
+                            e.setFlipX(false)
+                        }                 
                     }
-                    else {
-                        e.setFlipX(false)
-                    }                 
-                }
-        })
+            })
+        }
+       
     }
 
     createAnimated(
@@ -169,6 +200,12 @@ export class Game extends Scene
                 animationConfig = {...animationConfig, ...config}
             }
             this.anims.create(animationConfig)
+        }
+
+        resetGame(){
+
+            
+
         }
 
     changeScene ()

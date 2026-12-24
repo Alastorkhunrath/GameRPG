@@ -39,11 +39,12 @@ export class SmallEnemy extends GameObjects.Sprite {
 
         this.on('animationupdate', (anim: Animations.Animation, frame: Animations.AnimationFrame) => {
             if (anim.key === 'goblin-ATTACK' && frame.index === 5) {
-                    this.playerAttacking.health -= 1
+                    this.playerAttacking.takeDamage(1)
+                    // console.log(this.playerAttacking.anims)
                     if (!this.hitRegistered){
                         this.hitRegistered = true
                     }
-                    console.log(this.playerAttacking, 'получил урон, текущее здоровье', this.playerAttacking.health)
+                    // console.log(this.playerAttacking, 'получил урон, текущее здоровье', this.playerAttacking.health)
             }
         })
     }
@@ -66,9 +67,9 @@ export class SmallEnemy extends GameObjects.Sprite {
             this.health -= damage
             enemyBody.setDragX(800)
             if (direction) {
-                enemyBody.setVelocityX(-400);
+                enemyBody.setVelocityX(200);
             } else {
-                enemyBody.setVelocityX(400);
+                enemyBody.setVelocityX(-200);
             }
         }
         this.anims?.play('goblin-HIT')

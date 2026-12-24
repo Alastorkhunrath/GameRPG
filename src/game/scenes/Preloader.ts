@@ -46,6 +46,11 @@ export class Preloader extends Scene
             'worldTileset',
             'tiles/world_tileset.png'
         );
+
+        this.load.image(
+           'my_background', 
+           'images.png'
+        );
             // console.log('Успех')
        
         
@@ -57,6 +62,16 @@ export class Preloader extends Scene
             "player/KNIGHT_2/IDLE.png", 
             {
                 frameWidth: 34,
+                frameHeight: 37,
+                // spacing: 63
+            }
+        )
+        Player.preload(
+            this, 
+            "player-hurt", 
+            "player/KNIGHT_2/HURT_1.png", 
+            {
+                frameWidth: 39,
                 frameHeight: 37,
                 // spacing: 63
             }
@@ -102,6 +117,17 @@ export class Preloader extends Scene
             }
         )
 
+        Player.preload(
+            this, 
+            "player-jump", 
+            "player/KNIGHT_2/JUMP.png", 
+            {
+                frameWidth: 36,
+                frameHeight: 47,
+                // spacing: 63
+            }
+        )
+
         SmallEnemy.preload(
             this, 
             "Goblin_enemy_IDLE", 
@@ -112,6 +138,10 @@ export class Preloader extends Scene
 
             }
         )
+
+
+
+        
         SmallEnemy.preload(
             this, 
             "Goblin_enemy_HIT", 
